@@ -1,0 +1,44 @@
+From 960c34772d971f1ae1f189ee4ee909fbbc2eefdb Mon Sep 17 00:00:00 2001
+From: hyo <hhyoo84@gmail.com>
+Date: Wed, 2 Dec 2026 06:52:50 +0000
+Subject: [PATCH 2/4] =?UTF-8?q?261202=20::=20=EC=88=98=EA=B0=95=EC=A4=91?=
+ =?UTF-8?q?=20=EA=B0=95=EC=A2=8C=20=EC=88=9C=EB=B2=88(=ED=98=84=EC=9E=AC/?=
+ =?UTF-8?q?=EC=A0=84=EC=B2=B4)=20=ED=91=9C=EC=8B=9C=20=EC=B6=94=EA=B0=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0198KbkzTPhyZYkSMB8dv5Xk
+---
+ app/classroom/classroom.php | 1 +
+ css/classroom.css           | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/app/classroom/classroom.php b/app/classroom/classroom.php
+index 4d05187..86be808 100644
+--- a/app/classroom/classroom.php
++++ b/app/classroom/classroom.php
+@@ -1419,6 +1419,7 @@ YBMP.add(150, '다시 평가 · 수업환경 테스트', function () {
+     <!-- 개인화 인사말 영역 삭제 (2026-09-29) — 튜터·강좌 정보 배너부터 시작 -->
+     <!-- 수강중 강좌 스와이프 : 좌우로 넘겨 다른 강좌로 전환, 다음 카드가 살짝 보이고 아래 페이지 표시 -->
+     <div class="course-swiper-wrap" x-show="!loaded || courses.length || error">
++      <span class="chip course-count" data-size="small" data-tone="brand" x-show="courses.length > 1" x-cloak aria-hidden="true" x-text="(courses.findIndex(function (c) { return c.lesson_id === $store.selectedCourse.lesson_id; }) + 1) + '/' + courses.length"></span>
+       <div class="course-pagination" x-show="courses.length > 0" x-cloak aria-hidden="true">
+         <template x-for="course in courses" :key="course.key">
+           <span :class="{ 'is-active': course.lesson_id === $store.selectedCourse.lesson_id }"></span>
+diff --git a/css/classroom.css b/css/classroom.css
+index 813acb7..03de382 100644
+--- a/css/classroom.css
++++ b/css/classroom.css
+@@ -728,3 +728,7 @@
+ .live-card .s3-lrow{flex-direction:column; align-items:flex-start; gap:4px; text-align:left;}
+ .live-card .s3-lrow .lesson-meta{justify-content:flex-start;}
+ .live-card .s3-lrow .lesson{text-align:left; width:100%;}
++/* 수강중 강좌 순번 : 2개 이상일 때 오른쪽 위에 현재 강좌/전체 강좌 표시 */
++.course-swiper-wrap{position:relative;}
++.course-pagination{min-height:24px; margin-bottom:4px;}
++.course-count{position:absolute; top:0; right:12px; z-index:1;}
+-- 
+2.34.1
+

@@ -1,0 +1,51 @@
+From 23acd0c47a7b93fe5093f1e4064853aa3666e6e2 Mon Sep 17 00:00:00 2001
+From: designer <designer@localhost>
+Date: Wed, 2 Dec 2026 08:03:36 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?261202=20::=20iOS=20=EC=95=B1=20=ED=94=8C?=
+ =?UTF-8?q?=EB=A1=9C=ED=8C=85=20=EB=B2=84=ED=8A=BC=EC=97=90=20=ED=8C=9D?=
+ =?UTF-8?q?=EC=97=85=20=EB=82=B4=EC=9A=A9=EC=9D=B4=20=EA=B0=80=EB=A0=A4?=
+ =?UTF-8?q?=EC=A7=80=EC=A7=80=20=EC=95=8A=EB=8F=84=EB=A1=9D=20=ED=95=98?=
+ =?UTF-8?q?=EB=8B=A8=20=EC=97=AC=EB=B0=B1=20=ED=99=95=EB=B3=B4?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0198KbkzTPhyZYkSMB8dv5Xk
+---
+ app_common/common/header.php | 2 +-
+ css/popup.css                | 8 ++++++++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/app_common/common/header.php b/app_common/common/header.php
+index c86c4df..aae2e8a 100644
+--- a/app_common/common/header.php
++++ b/app_common/common/header.php
+@@ -46,7 +46,7 @@ $ybmMobile = $ybmNativeApp || preg_match('/Android|iPhone|iPad|iPod|Mobile/i', $
+ header('Cache-Control: private, no-store');
+ ?>
+ <!DOCTYPE html>
+-<html lang="ko" data-theme="light"
++<html lang="ko" data-theme="light"<?php echo preg_match('/VideoCall_iOS\b/i', $ybmUserAgent) === 1 ? ' data-app="ios"' : ''; ?>
+ <?php 
+     // 화면별 클래스 정리
+     if ($ybmPage === 'review') {
+diff --git a/css/popup.css b/css/popup.css
+index 8dd5179..fc2e271 100644
+--- a/css/popup.css
++++ b/css/popup.css
+@@ -791,3 +791,11 @@ html.ai-history-route-pending body::before { content:'AI 히스토리를 불러
+ #bookUnits { max-height: 55vh; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
+ #bookUnits::-webkit-scrollbar { width: 8px; }
+ #bookUnits::-webkit-scrollbar-thumb { background: var(--text-secondary); border-radius: 8px; }
++
++/* [디자인 수정] 2026-12-02 | iOS 앱 : 네이티브 이전/닫기 플로팅 버튼(하단 좌측·중앙)에 팝업 내용이 가려지지 않도록 하단 여백 확보
++   header.php 가 iOS 앱(UA VideoCall_iOS)일 때 <html data-app="ios"> 를 붙인다. */
++[data-app="ios"]{--ios-float-clear:128px;}
++[data-app="ios"] .dialog-overlay,
++[data-app="ios"] .mic-test-overlay{padding-bottom:calc(24px + var(--ios-float-clear));}
++[data-app="ios"] .modal-body{padding-bottom:calc(24px + var(--ios-float-clear));}
++[data-app="ios"] .lesson-sheet-body{padding-bottom:calc(20px + var(--ios-float-clear));}
+-- 
+2.34.1
+
