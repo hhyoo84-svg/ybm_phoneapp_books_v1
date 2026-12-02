@@ -210,15 +210,11 @@ svg { flex: none; }
 .book-header { position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-header); pointer-events: none; }
 .book-header-inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; max-width: var(--content-width); height: var(--header-height); margin: 0 auto; padding: 0 var(--gutter); }
 .book-header button { pointer-events: auto; }
-.book-header-left { display: flex; align-items: center; gap: 8px; }
-/* [디자인 수정] 2026-12-02 | 레슨 목차 버튼 : 테두리 + 목록 아이콘 + ▾ 로 누르는 버튼임을 표시, 뒤로가기 버튼 추가 */
-.book-lesson-btn { gap: 5px; padding: 0 8px 0 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); background: rgba(20, 22, 40, 0.4); }
+.book-header-left, .book-header-right { display: flex; align-items: center; gap: 8px; }
+/* [디자인 수정] 2026-12-02 | 레슨 목차 버튼 : 목록 아이콘 + 레슨 번호, 뒤로가기 버튼 추가 */
+.book-lesson-btn { gap: 5px; padding: 0 10px 0 10px; }
 .book-lesson-btn .icon { width: 20px; height: 20px; }
-.book-lesson-btn .icon-caret { width: 16px; height: 16px; opacity: 0.9; }
 .book-lesson-btn span { padding-right: 0; }
-.book.is-collapsed .book-lesson-btn { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
-.book.is-collapsed .book-header .book-lesson-btn .icon-caret { display: none; }
-.book.is-collapsed .book-header .book-lesson-btn { padding: 0 9px; }
 .book-header-title { min-width: 0; color: var(--text-on-dark); text-align: center; opacity: calc((var(--p) - 0.75) * 4); }
 .book-header-title small { display: block; font: 700 11px/1.4 var(--font); letter-spacing: 0.08em; opacity: 0.8; }
 .book-header-title b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 16px/1.4 var(--font); }
@@ -483,11 +479,13 @@ html[data-lang="ja"] [data-action="listen"], html[data-lang="zh"] [data-action="
 <header class="book-header">
   <div class="book-header-inner">
     <div class="book-header-left">
-      <button class="glass-btn" id="bookBackBtn" aria-label="뒤로가기" data-icon="left"></button>
-      <button class="glass-btn book-lesson-btn" id="bookCoverBtn" aria-label="레슨 목차 열기" aria-haspopup="dialog" data-icon="list"><span id="bookLessonLabel"></span><svg class="icon icon-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="glass-btn book-lesson-btn" id="bookCoverBtn" aria-label="레슨 목차 열기" aria-haspopup="dialog" data-icon="list"><span id="bookLessonLabel"></span></button>
     </div>
     <div class="book-header-title" aria-hidden="true"><small id="bookHeaderPart"></small><b id="bookHeaderTitle"></b></div>
-    <button class="glass-btn" id="bookPrintBtn" aria-label="프린트" data-icon="print"></button>
+    <div class="book-header-right">
+      <button class="glass-btn" id="bookPrintBtn" aria-label="프린트" data-icon="print"></button>
+        <button class="glass-btn" id="bookBackBtn" aria-label="교재 닫기" data-icon="close"></button>
+    </div>
   </div>
 </header>
   <!-- [inc/magazine-header.html] end -->
@@ -980,10 +978,9 @@ window.Book = window.Book || {};
   B.fillIcons(document);
   B.bindPartActions(main);
   $("bookCoverBtn").addEventListener("click", function () { setCover(true); });
-  $("bookBackBtn").addEventListener("click", function () {            // 새 창으로 열린 교재 : 이전 화면 · 창 닫기 (앱에는 postMessage key "back")
-    if (window.parent !== window) window.parent.postMessage({ type: "book", key: "back" }, "*");
-    else if (history.length > 1) history.back();
-    else window.close();
+  $("bookBackBtn").addEventListener("click", function () {            // 교재 닫기 : 새 창이면 창 닫기 (앱에는 postMessage key "close")
+    if (window.parent !== window) window.parent.postMessage({ type: "book", key: "close" }, "*");
+    else { window.close(); if (!window.closed && history.length > 1) history.back(); }
   });
   $("bookPrintBtn").addEventListener("click", function () { window.print(); });
   $("bookToolGuide").addEventListener("click", function () { toggleTool("guide"); });

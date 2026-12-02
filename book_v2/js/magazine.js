@@ -76,10 +76,9 @@
   B.fillIcons(document);
   B.bindPartActions(main);
   $("bookCoverBtn").addEventListener("click", function () { setCover(true); });
-  $("bookBackBtn").addEventListener("click", function () {            // 새 창으로 열린 교재 : 이전 화면 · 창 닫기 (앱에는 postMessage key "back")
-    if (window.parent !== window) window.parent.postMessage({ type: "book", key: "back" }, "*");
-    else if (history.length > 1) history.back();
-    else window.close();
+  $("bookBackBtn").addEventListener("click", function () {            // 교재 닫기 : 새 창이면 창 닫기 (앱에는 postMessage key "close")
+    if (window.parent !== window) window.parent.postMessage({ type: "book", key: "close" }, "*");
+    else { window.close(); if (!window.closed && history.length > 1) history.back(); }
   });
   $("bookPrintBtn").addEventListener("click", function () { window.print(); });
   $("bookToolGuide").addEventListener("click", function () { toggleTool("guide"); });
