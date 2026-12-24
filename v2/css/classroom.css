@@ -132,19 +132,17 @@
 .tabs.classroom-tabs button.on .c{color:var(--text-primary);}
 /* ---- 수강중 강좌 스와이프 (2026-09-29) ---- */
 .tabs.classroom-tabs button{gap:0;}
-.course-swiper-wrap{display:block;}
+.course-swiper-wrap{display:block; min-width:0; overflow:hidden;}
 .course-swiper{
     display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
-    margin:0 -8px; padding:0 8px; scroll-padding:0 8px; -webkit-overflow-scrolling:touch;
+    margin:0; padding:0; scroll-padding:0; -webkit-overflow-scrolling:touch;
   }
 .course-swiper::-webkit-scrollbar{display:none;}
-.course-slide{flex:0 0 100%; scroll-snap-align:start; position:relative;}
+.course-slide{flex:0 0 100%; min-width:0; box-sizing:border-box; scroll-snap-align:start; position:relative;}
 .course-slide:last-child{scroll-snap-align:end;}
 .live-card .lesson, .live-card .lesson-num{transition:opacity .2s ease;}
 .live-card.swapping .lesson, .live-card.swapping .lesson-num{opacity:0;}
-@media (min-width:640px){
-  .course-swiper{margin:0 -20px; padding:0 20px; scroll-padding:0 20px;}
-}
+
 .home-row-txt{gap:0;}
 /* 수강 강좌 : 카드 박스 없이 한 줄 — 강좌명(굵게) + 선생님 이름(초록 작은 글씨) + 1/2 */
 .course-slide{background:transparent; padding:6px 2px; gap:8px; align-items:baseline;}
@@ -175,7 +173,7 @@
 /* ---- 2026-10-01 : 섹션 간격 · 만족도 숫자 버튼 · 강좌 스와이프 빼꼼 ---- */
 #tileReview{margin-top:12px;}
 .home-grid{margin-top:12px;}
-.course-swiper.peek .course-slide{animation:coursePeek 1.8s cubic-bezier(.4,0,.2,1) 1;}
+/* 현재 강좌만 표시하고, 다음 강좌는 사용자가 스와이프할 때 노출한다. */
 @media (prefers-reduced-motion: reduce){
   .course-swiper.peek .course-slide{animation:none;}
 }
@@ -187,7 +185,6 @@
 /* 여러 강좌 표시 : 선생님 이름 줄 오른쪽 끝 "현재 / 전체" */
 .course-slide .ai-txt .tutor{align-self:stretch;}
 /* 모양은 예습 진행 칩(.classroom-prep-progress)과 같게 — 줄 높이(15px)는 늘리지 않음 */
-.course-slide .slide-count{margin-left:auto; margin-block:-3.5px;}
 .home-face svg{animation:icFace 2.8s ease-in-out infinite;}
 @media (prefers-reduced-motion: reduce){
   .icon-pen, .art-pen, .art-line, .icon-dot, .art-bar, .art-q, .home-face svg{animation:none !important;}
@@ -197,8 +194,9 @@
      "진행" 탭의 튜터 히어로 카드와 달리, 예정·종료는 여러 강좌를 세로로 나열하는 리스트형 페이지라
      classroomBody와는 별도의 .classroom-body(classroomUpcomingBody/classroomDoneBody)로 분리했다. */
 .class-list{display:flex; flex-direction:column;}
-/* 예정 — 상단 "시작일 설정" 안내 배너 : 보라 그라데이션으로 눈에 띄게, 바로가기는 외부 브라우저(실제 서비스는
-     회원 로그인 후 시작일 설정 페이지로 연동되므로 새 탭으로 열리는 링크로 표현) */
+.class-course-empty{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;color:var(--text-primary);font-size:18px;font-weight:700;}
+.class-course-empty img{width:min(62vw,240px);height:240px;object-fit:contain;}
+/* 예정 — 강좌별 시작일 설정 기한 안내. 상단 설정 안내 디자인은 파일 하단 [개발 수정] 참조. */
 /* 2026-10-01: "예정"/"완료" 카드 공통 — 상단에 풀폭 강좌 이미지를 깔고 타이틀을 이미지 위에 겹쳐 올려(공백 없이)
      이미지 높이값 안에서 함께 표시. 기존 56px 그라데이션 썸네일 + 별도 타이틀 줄 레이아웃을 대체(예정에서 먼저 적용,
      이후 완료 카드도 동일 UI로 통일 — 2026-10-01 추가 요청) */
@@ -260,9 +258,16 @@
 .live-card .lesson-num{letter-spacing:0;}
 /* 라이브 카드 : 수업 일시(칩)와 레슨 번호 구분 · 보강 완료 팝업 : 과목명 / 일시 단락 구분 */
 .live-card .lesson-meta{display:flex; align-items:center; justify-content:center; gap:8px;}
-.live-card .lesson-when{color:var(--brand-interactive); background:rgba(48,27,214,.12);}
-.live-card .lesson-when{transition:opacity .2s ease;}
-.live-card.swapping .lesson-when{opacity:0;}
+.live-card .lesson-when{color:var(--brand-interactive); background:rgba(61,85,224,.12);}
+/* 강좌 전환 시 흰 배지와 점은 유지하고 이전 수업 시각만 가린다. */
+#liveCard:is(.swapping,.course-swiping,.course-pending,[data-target-course]) .lesson-when{
+  color:transparent !important;
+}
+#liveCard[data-target-course] :is(.s3-lrow, .enter-btn .num),
+.live-card.course-swiping .s3-lrow,
+.live-card.course-pending .s3-lrow,
+.live-card.course-swiping .enter-btn .num,
+.live-card.course-pending .enter-btn .num{visibility:hidden;}
 /* ===== 타이포 정리 : 두께 한 단계 낮춤(위 CSS 일괄) · 팝업 타이틀/설명 = 클래스룸 타이틀(21)/설명(14) · 팝업 버튼 16 ===== */
 .home-title{white-space:nowrap;}
 .home-art{width:72px; height:72px; margin-top:0;}
@@ -304,10 +309,6 @@
   .course-swiper{cursor:grab;}
 }
 .course-swiper.dragging{cursor:grabbing; scroll-snap-type:none; user-select:none;}
-/* 강좌 스와이프 : 아래 내용(입장 카드 · 예습 · 리뷰 등)도 함께 넘어감 — 값은 js/classroom.js '수강중 강좌 스와이프' */
-#scrollArea > #liveCard, #scrollArea > .timeline{touch-action:pan-y pinch-zoom;}
-#scrollArea.pane-moving{overflow-x:clip;}
-#scrollArea.pane-moving > #liveCard, #scrollArea.pane-moving > .timeline{transform:translateX(var(--pane-x, 0)); filter:opacity(var(--pane-o, 1)); will-change:transform;}
 /* Tab — 클래스룸 탭은 3등분 + 움직이는 밑줄(.ind)이라 기본 탭의 간격·버튼별 밑줄을 끔 */
 .tabs.classroom-tabs{align-items:normal; gap:normal;}
 .tabs.classroom-tabs button{position:static;}
@@ -321,6 +322,24 @@
     font-size:14px; font-weight:var(--font-weight-medium); line-height:1.4; text-align:center; word-break:keep-all;
     opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;}
 .enter-toast.show{opacity:1; transform:translate(-50%,0);}
+/* [개발 수정] 장창일 | 2026-11-04: 토스트 표시·자동 숨김 시 슬라이드 및 페이드 효과 */
+/* [개발 수정] 장창일 | 2026-11-04: 일반 토스트처럼 배경만 반투명하게 표시하고 은은한 그림자를 적용한다. */
+#classEntryToast{box-shadow:0 4px 14px rgba(0,0,0,.12);}
+#classEntryToast.entry-toast-transition{transition:opacity .25s ease, transform .25s ease;}
+#classEntryToast.entry-toast-hidden{opacity:0; transform:translate(-50%,16px); pointer-events:none;}
+#classEntryToast.entry-toast-visible{opacity:1; transform:translate(-50%,0);}
+@media (prefers-reduced-motion:reduce){
+  #classEntryToast.entry-toast-transition{transition:none;}
+}
+/* [개발 수정] 장창일 | 2026-11-04
+ * 수업 상태 토스트 반응형 적용: 모바일은 앱 너비에서 좌우 16px 여백을 적용(최대 528px),
+ * 1024px 이상도 좌우 16px 여백을 유지하고 긴 문구는 자동 줄바꿈한다. 모서리는 16px로 둥글게 처리한다.
+ * 디자인 원본 재반영 시 아래 #classEntryToast 및 미디어 쿼리를 유지한다.
+ */
+#classEntryToast{width:calc(100% - 32px); max-width:528px; min-width:0; box-sizing:border-box; padding:12px 44px; border:0; border-radius:16px; pointer-events:auto; cursor:pointer; white-space:normal; overflow-wrap:anywhere;}
+@media (min-width:1024px){
+  #classEntryToast{max-width:none;}
+}
 .enter-btn.is-far .enter-btn-time{font-size:var(--font-size-16); font-weight:var(--font-weight-semibold); letter-spacing:0;}
 .enter-btn .enter-btn-go{white-space:nowrap;}
 .enter-btn .enter-go-time{margin-left:4px; opacity:.72; font-variant-numeric:tabular-nums;}
@@ -333,12 +352,15 @@
 .live-act svg{width:15px !important; height:15px !important;}
 /* ---- 입장 카드 상단 : 칩 줄과 제목 사이 여백 · 시간 칩 반전(흰 바탕 + 진한 보라) ---- */
 .live-card{padding-top:68px !important;}
-.live-card .lesson-when{top:18px !important; left:18px !important; height:28px; padding:0 11px !important; display:inline-flex !important; align-items:center; gap:5px; border-radius:999px !important; background:#fff !important; color:#3B2FC9 !important; font-size:13px !important; font-weight:700 !important; letter-spacing:-.1px; box-shadow:0 4px 12px -6px rgba(0,0,0,.5);}
-.live-card .lesson-when::before{content:""; width:6px; height:6px; border-radius:50%; background:#5D4BE2; flex:none;}
+.live-card .lesson-when{top:18px !important; left:18px !important; height:28px; padding:0 11px !important; display:inline-flex; align-items:center; gap:5px; border-radius:999px !important; background:#fff !important; color:#2C3DB0 !important; font-size:13px !important; font-weight:700 !important; letter-spacing:-.1px; box-shadow:0 4px 12px -6px rgba(0,0,0,.5);}
+.live-card .lesson-when::before{content:""; width:6px; height:6px; border-radius:50%; background:#3D55E0; flex:none;}
+/* 화상 수업 중(시작 시각 이후)에는 빨간 점 */
+.live-card:has(.enter-btn[data-character="video"]) .lesson-when::before{background:var(--status-negative-solid);}
+#liveWhen:empty{min-width:92px; justify-content:flex-start;}
 .live-card .live-actions{top:18px !important; right:18px !important; gap:6px !important;}
 .live-act{height:28px !important;}
 .live-card .lesson-meta{margin-bottom:4px;}
-.live-card .lesson-num{font-size:13px !important; color:rgba(255,255,255,.6) !important; letter-spacing:.2px;}
+.live-card .lesson-num{font-size:12px !important; color:rgba(255,255,255,.6) !important; letter-spacing:.2px;}
 .live-card .lesson{margin-top:2px !important; margin-bottom:22px !important; line-height:1.3;}
 /* 레슨 번호 + 레슨명 한 줄 · 길면 … */
 .live-card .s3-lrow{display:flex; align-items:baseline; justify-content:center; gap:8px; min-width:0; margin:0 0 20px;}
@@ -351,7 +373,7 @@
 #tileReport .s3-bar{display:flex; flex-direction:column; align-items:center; gap:6px;}
 #tileReport .s3-bar b{font-size:16px; font-weight:700; line-height:1; color:var(--s3-ink); font-variant-numeric:tabular-nums;}
 #tileReport .s3-bar i{position:relative; display:block; width:22px; height:56px; border-radius:7px; background:var(--s3-bg); overflow:hidden;}
-#tileReport .s3-bar i::after{content:""; position:absolute; left:0; right:0; bottom:0; height:var(--h); border-radius:7px; background:linear-gradient(180deg,#8B7BF5,#5D4BE2); transform-origin:50% 100%; transform:scaleY(0); transition:transform 1.1s cubic-bezier(.22,1,.36,1) .25s;}
+#tileReport .s3-bar i::after{content:""; position:absolute; left:0; right:0; bottom:0; height:var(--h); border-radius:7px; background:linear-gradient(180deg,#6F86F0,#3D55E0); transform-origin:50% 100%; transform:scaleY(0); transition:transform 1.1s cubic-bezier(.22,1,.36,1) .25s;}
 #tileReport .s3-bar b{opacity:0; translate:0 4px; transition:opacity .4s ease-out, translate .4s ease-out;}
 #tileReport.s3-on .s3-bar i::after{transform:scaleY(1);}
 #tileReport.s3-on .s3-bar b{opacity:1; translate:0 0; transition-delay:.75s;}
@@ -370,9 +392,10 @@
 .s3-strip-row .schedule-week-strip{flex:1; min-width:0;}
 .s3-strip-row .schedule-step{flex:none;}
 /* ---- 회의 반영(10/14) : 1안 예습 로드맵 ---- */
-#prepBlock{--card-radius:18px; --card-shadow:none; --radius-12:12px; --radius-14:14px; --radius-16:16px; --radius-full:999px; --font-size-24:22px; --font-size-26:24px; --button-shadow:0 14px 26px -10px rgba(93,75,226,.4); margin-top:0;}
+#prepBlock{--card-radius:18px; --card-shadow:none; --radius-12:12px; --radius-14:14px; --radius-16:16px; --radius-full:999px; --font-size-24:22px; --font-size-26:24px; --button-shadow:0 14px 26px -10px rgba(61,85,224,.4); margin-top:0;}
 #prepBlock .classroom-diagram{border:1px solid var(--s3-line); padding:22px 18px 36px !important;}
 #prepBlock .classroom-diagram .classroom-prep-head{margin-bottom:12px;}
+#prepBlock .prep-switching .classroom-flow{pointer-events:none;}
 #prepBlock .classroom-diagram .classroom-block-title{font-size:var(--font-size-20); font-weight:var(--font-weight-bold); letter-spacing:-.3px; line-height:1.4;}
 @media (min-width:640px){
   #prepBlock .classroom-diagram .classroom-block-title{font-size:var(--font-size-22);}
@@ -422,10 +445,12 @@
 .classroom-marker-ring circle{fill:none;}
 .classroom-marker-ring .ring-idle{display:none;}
 .classroom-marker-ring .ring-outer, .classroom-marker-ring .ring-inner{stroke-linecap:round; opacity:0;}
-.classroom-marker-ring .ring-outer{stroke:var(--brand-interactive); stroke-width:5; stroke-dasharray:295.3; stroke-dashoffset:295.3;}
+/* [디자인 수정] 2026-12-21 | 완료 링 : 두께 5 -> 7, 안쪽 연보라 라인 제거, 시계방향으로 그려지는 시간 .7s -> .9s */
+.classroom-marker-ring .ring-outer{stroke:var(--brand-interactive); stroke-width:7; stroke-dasharray:289.1; stroke-dashoffset:289.1;}
+.classroom-marker-ring .ring-inner{display:none;}
 .classroom-marker-ring .ring-inner{stroke:var(--brand-selection-bg); stroke-width:5; stroke-dasharray:263.9; stroke-dashoffset:263.9;}
 .classroom-step[data-completed="true"] .classroom-marker-ring .ring-outer{
-    opacity:1; animation:rcRingDraw .7s cubic-bezier(.22,1,.36,1) forwards;
+    opacity:1; animation:rcRingDraw .9s cubic-bezier(.22,1,.36,1) forwards;
   }
 .classroom-step[data-completed="true"] .classroom-marker-ring .ring-inner{
     opacity:1; animation:rcRingDraw .7s cubic-bezier(.22,1,.36,1) .1s forwards;
@@ -451,7 +476,7 @@
 .classroom-step-popup{
     display:none; position:relative; width:205px; flex:none;
     background:var(--brand-selection-bg);
-    border-radius:var(--radius-16); padding:20px 16px; box-shadow:0 14px 26px -16px rgba(79,70,229,.35);
+    border-radius:var(--radius-16); padding:20px 16px; box-shadow:0 14px 26px -16px rgba(61,85,224,.35);
     text-align:center; flex-direction:column; justify-content:center; gap:8px; box-sizing:border-box;
   }
 .classroom-step[data-active="true"] .classroom-step-popup{display:flex;}
@@ -496,18 +521,15 @@
 /* 긴 클래스명(Speaking Practice with YBM 초급) 대응 */
 .course-swiper .course-slide{min-width:0 !important; max-width:100%;}
 .course-slide .ai-txt{flex:1; min-width:0;}
-.course-slide .ai-txt .course{display:flex !important; align-items:center; flex-wrap:nowrap !important; max-width:100%; min-width:0;}
-.course-slide .ai-txt .course .s3-cname{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.course-slide .ai-txt .course > .chip, .course-slide .ai-txt .course > .course-info-btn{flex:none;}
 .s3-is-month .s3-mnote{display:block;}
 /* 예습 완료 */
 #prepBlock .classroom-prep-encourage{position:relative;}
 #prepBlock .classroom-step[hidden], #ctaCorrection[hidden]{display:none !important;}
 #prepBlock .s3-prep-done{display:none; width:48px; flex:none; margin:-14px 0 -12px -4px;}
-#prepBlock.s3-all-done .s3-prep-done{display:block;}
-#prepBlock.s3-all-done .classroom-prep-encourage > svg{display:none;}
-#prepBlock.s3-all-done .classroom-prep-encourage{align-items:center; background:var(--brand-interactive-subtle);}
-#prepBlock.s3-all-done .classroom-prep-encourage p{color:#3B2FC9;}
+/* 완료 후에도 와옹 대신 엄지 아이콘 유지 */
+#prepBlock.s3-all-done .classroom-prep-encourage > svg{color:#2C3DB0;}
+#prepBlock.s3-all-done .classroom-prep-encourage{background:var(--brand-interactive-subtle);}
+#prepBlock.s3-all-done .classroom-prep-encourage p{color:#2C3DB0;}
 /* 기능 카드 */
 #ctaAskQuestion .home-sm-art.s3-ci{background:none !important;}
 #ctaAskQuestion .home-sm-art.s3-ci .s3-c{width:74px; margin-left:auto;}
@@ -515,6 +537,10 @@
 #ctaCorrection .home-row-ic.s3-ci .s3-c{width:34px; margin-top:6px;}
 #prepBlock .classroom-step-marker img.s3-wy{width:84% !important; height:auto !important; object-fit:contain; transition:width .3s cubic-bezier(.22,1.4,.36,1);}
 #prepBlock .classroom-step[data-active="true"] .classroom-step-marker img.s3-wy{width:132% !important; max-width:none !important;}
+/* 2026-12-24 : 예습 와옹 크기를 노트북 와옹 비율로 통일 (활성/비활성 동일) */
+#prepBlock .classroom-step[data-step-id="lesson"] .classroom-step-marker img.s3-wy{width:117% !important; max-width:none !important;}
+#prepBlock .classroom-step[data-step-id="review"] .classroom-step-marker img.s3-wy{width:115% !important; max-width:none !important;}
+#prepBlock .classroom-step[data-step-id="ai"] .classroom-step-marker img.s3-wy{width:134% !important; max-width:none !important;}
 /* 예습 완료 Great! : 등장 시 통통 + 반짝 */
 #prepBlock.s3-all-done .s3-prep-done{animation:s3Swap .7s cubic-bezier(.22,1.4,.36,1) both, s3Bounce 1.3s cubic-bezier(.3,0,.3,1) .8s 3; pointer-events:auto; cursor:pointer;}
 /* 리포트 카드 : 막대는 왼쪽으로 모으고 오른쪽에 UP 와옹이 */
@@ -553,6 +579,10 @@
 .class-upcoming-card, .class-done-card{grid-template-columns:80px 1fr !important;}
 .class-upcoming-card .class-course-img img, .class-done-card .class-course-img img{width:80px !important; height:auto !important; aspect-ratio:288/207; border-radius:10px;}
 
+/* 카드에서도 가로 제스처를 받되 제목만 이동한다. */
+#scrollArea #courseSwiper[data-api="true"]{overflow-x:hidden; scroll-snap-type:none;}
+#scrollArea #courseSwiper[data-api="true"], #scrollArea > #liveCard, #scrollArea > .timeline{touch-action:pan-y pinch-zoom;}
+
 /* ---------- 애니메이션 키프레임 ---------- */
 @keyframes clockShake{0%,100%{transform:rotate(0);}25%{transform:rotate(-10deg);}75%{transform:rotate(10deg);}}
 @keyframes pwDraw{0%,55%{stroke-dashoffset:26;}85%,100%{stroke-dashoffset:0;}}
@@ -567,14 +597,89 @@
 @keyframes s3BubIn{from{opacity:0; scale:.6; translate:0 8px;} to{opacity:1; scale:1; translate:0 0;}}
 @keyframes s3BubFloat{0%,100%{translate:0 0;} 50%{translate:0 -3px;}}
 
-/* 오른쪽 열 묶음(.classroom-side) : 모바일·세로 태블릿에서는 묶음이 없는 것처럼 — 수업 후 카드들 사이 간격(18px)이 본문 간격을 그대로 따른다. 가로(1024px~)는 classroom-wide.css 에서 열로 묶음 */
+/* 수업 후 영역 묶음(.classroom-side) : 모바일 · 세로 태블릿에서는 묶음이 없는 것처럼(배치 그대로). 가로 UI는 아래 블록에서 오른쪽 열로 사용 */
 .classroom-side{display:contents;}
+
+/* ======================================================================
+   [가로 UI · 클래스룸] 태블릿 · PC 가로(1024px 이상) — Classroom_011_W1_FULL (기획안 12p)
+   마크업 : inc/classroom.html 의 .classroom-side 묶음 / 화면 틀은 shell.css 하단
+   1024px 미만은 위쪽 기존 규칙 그대로. 카드 디자인은 모바일과 동일(배치만 변경)
+   ====================================================================== */
+@media (min-width:1024px){
+
+  /* 2단 배치 : 왼쪽 열 = 강좌 → 입장 카드 → 예습, 오른쪽 열 = 수업 후 영역(위에서부터 이어서) */
+  #scrollArea:not([hidden]){display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); grid-template-rows:max-content max-content 1fr; column-gap:32px; row-gap:20px; align-content:start; padding:32px 32px 40px;}
+  #scrollArea > *{grid-column:1; min-width:0;}
+  #scrollArea > .course-swiper-wrap{grid-row:1;}
+  /* 강좌명 줄 : 모바일의 좌우 넘침(옆 강좌 살짝 보이기) 없이 왼쪽 열 폭 안에서만 */
+  #scrollArea > .course-swiper-wrap{overflow:hidden;}
+  #scrollArea .course-swiper{margin:0; padding:0; scroll-padding:0;}
+  #scrollArea > #liveCard{grid-row:2;}
+  #scrollArea > .timeline{display:contents;}
+  #scrollArea #prepBlock{grid-column:1; grid-row:3; align-self:stretch; min-width:0; display:flex; flex-direction:column;}
+  #scrollArea #prepBlock > .classroom-diagram{flex:1;}
+  #scrollArea .classroom-side{display:flex; flex-direction:column; gap:20px; grid-column:2; grid-row:1 / 4; align-self:start; min-width:0;}
+  /* 예습 단계의 높이가 바뀌어도 수업 후 카드의 높이는 유지한다. */
+  #scrollArea .classroom-side > *{flex:none; margin:0;}
+  #scrollArea .classroom-side .home-grid{gap:16px;}
+
+  /* 예습 로드맵 : 넓어진 카드 폭에 맞춰 왼쪽 단계는 왼쪽, 오른쪽 단계는 오른쪽으로 벌리고 세로 간격을 줄여 한 화면에 */
+  #prepBlock .classroom-diagram{padding:26px 32px 30px !important;}
+  #prepBlock .classroom-diagram .classroom-flow{margin:22px 20px 0;}
+  #prepBlock .classroom-diagram .classroom-prep-encourage{padding:10px 14px;}
+  #prepBlock .classroom-diagram .classroom-prep-encourage p{font-size:var(--font-size-13);}
+  #prepBlock .classroom-step{gap:24px;}
+  #prepBlock .classroom-step + .classroom-step{margin-top:20px;}
+  #prepBlock .classroom-step[data-align="left"]{justify-content:flex-start;}
+  #prepBlock .classroom-step[data-align="right"]{justify-content:flex-start; padding-right:12px;}  /* row-reverse 라 flex-start = 오른쪽 */
+  #prepBlock .classroom-step[data-step-id="ai"]{padding-left:80px;}
+
+  /* 예정 · 종료 목록 : 가로 시안 없음 — 가운데 정렬로 읽기 폭 유지 */
+  #upcomingArea .class-list, #doneArea .class-list{width:100%; max-width:720px; margin-inline:auto;}
+}
+
+/* [개발 수정] 장창일 | 2026-11-05
+ * 기획서 28p: 예정 강좌 시작일 설정 안내 및 외부 홈페이지 연결 버튼 디자인 추가.
+ * 모바일·태블릿 대응. 날짜 지정은 외부 홈페이지에서 처리한다.
+ */
+/* [개발 수정] 장창일 | 2026-11-05
+ * USWDS slim alert의 아이콘·안내 구조 참고. 별도 카드 없이 두 줄 문구와 작은 CTA로 구성.
+ * 출처: https://designsystem.digital.gov/components/alert/
+ */
+#upcomingArea{gap:16px;}
+.upcoming-start-guide{display:grid; grid-template-columns:32px minmax(0,1fr); align-items:start; gap:0 10px; margin:0; padding:0 4px 14px; border-bottom:1px solid #e3e1ed;}
+.upcoming-start-icon{display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:#EBEEFD; color:#3D55E0;}
+.upcoming-start-icon svg{width:20px; height:20px;}
+.upcoming-start-guide p{margin:0; color:#73758a; font-size:13px; line-height:1.65; word-break:keep-all;}
+.upcoming-start-guide p strong{color:#272337; font-weight:600;}
+.upcoming-start-guide .upcoming-start-link{grid-column:2; justify-self:start; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; margin-top:10px; padding:7px 12px; border:1px solid rgba(61,85,224,.24); border-radius:8px; background:#EBEEFD; color:#3346C4; font-size:12px; line-height:1.5; font-weight:700; text-decoration:none; transition:background .15s;}
+.upcoming-start-link svg{width:13px; height:13px; flex:none;}
+.upcoming-start-link:hover{background:rgba(61,85,224,.18);}
+.upcoming-start-link:focus-visible{outline:2px solid #3D55E0; outline-offset:3px;}
+/* 예정 탭 시작일 안내의 라이트 전용 색상을 다크모드에서 덮어쓴다. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .upcoming-start-guide { border-bottom-color: var(--s3-line); }
+  :root:not([data-theme="light"]) .upcoming-start-guide p { color: var(--text-secondary); }
+  :root:not([data-theme="light"]) .upcoming-start-guide p strong { color: var(--text-primary); }
+  :root:not([data-theme="light"]) .upcoming-start-icon,
+  :root:not([data-theme="light"]) .upcoming-start-guide .upcoming-start-link {
+    background: var(--brand-selection-bg);
+    color: var(--brand-text-link);
+  }
+  :root:not([data-theme="light"]) .upcoming-start-guide .upcoming-start-link { border-color: var(--border-default); }
+  :root:not([data-theme="light"]) .upcoming-start-guide .upcoming-start-link:hover { background: var(--surface-muted); }
+  :root:not([data-theme="light"]) .upcoming-start-link:focus-visible { outline-color: var(--brand-text-link); }
+}
+@media (min-width:640px){.upcoming-start-guide{grid-template-columns:32px minmax(0,1fr) auto; align-items:center; width:100%; max-width:720px; margin-inline:auto; gap:12px;}.upcoming-start-guide .upcoming-start-link{grid-column:3; grid-row:1; margin-top:0; min-height:40px;}}
+@media (max-width:374px){.upcoming-start-guide{grid-template-columns:26px minmax(0,1fr);gap:0 7px;}.upcoming-start-icon{width:26px;height:28px;}.upcoming-start-guide p{font-size:12px;}}
+/* ----------- 2026-11-05 · G 수업 후 카드 간격 -------------------- */
 .classroom-side > :not(:first-child){margin-top:4px;}  /* 타임라인 간격 8px + 4px = 12px : 수업리뷰 · 월말 리포트 · 첨삭 카드 사이 */
+/* ----------- 2026-11-05 · E 수강 중 과정 없음 · 예정/종료 빈 화면 -------------------- */
 /* ---------- 예정 / 종료 : 과정이 없을 때 · 수강 중은 3번째 슬라이드 안에 표시 (B2C) ---------- */
 .course-empty{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; min-height:min(420px, 52vh); min-height:min(420px, 52dvh); padding:40px 20px; text-align:center;}
 .course-empty[hidden]{display:none;}
 .course-empty > p{margin:0; font-size:var(--font-size-16); font-weight:var(--font-weight-medium); color:var(--text-secondary); line-height:1.5;}
-.course-empty.s3-empty > .s3-c{width:136px;}
+.course-empty.s3-empty > .s3-c{width:96px;}
 #scrollArea.is-empty > .live-card, #scrollArea.is-empty > .timeline, #scrollArea.is-empty > .classroom-side{display:none !important;}
 .course-swiper:has(.course-slide.is-empty){align-items:flex-start;}
 .course-slide.is-empty{align-items:center !important; justify-content:center; padding:6px 2px !important;}
@@ -582,3 +687,77 @@
 #scrollArea.is-empty .course-slide.is-empty{min-height:min(380px, 56vh); min-height:min(380px, 56dvh); padding:36px 16px !important;}
 #scrollArea.is-empty .course-slide.is-empty > .s3-c{display:block;}
 .course-slide.is-empty > p{margin:0; font-size:var(--font-size-16); font-weight:var(--font-weight-medium); color:var(--text-secondary);}
+
+/* 2026-11-05 · 실서비스 API 빈 화면: 데모 슬라이드 대신 과정 0개일 때 사용 */
+@media(min-width:1024px){#scrollArea.is-empty{display:block;}}
+
+/* 2026-11-09 개발 수정: 예정 강좌의 날짜·미설정 안내를 아이콘과 함께 오른쪽 정렬 */
+.upcoming-start-date{justify-content:center;}
+.upcoming-start-date > .class-kv-label{margin-inline:auto; justify-content:center; text-align:center;}
+
+/* 수강 중 강좌의 페이지 표시와 강좌 정보를 가운데 정렬한다. */
+.course-pagination{display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin:0 12px 8px;}
+.course-pagination > span{width:8px; height:8px; border-radius:999px; background:var(--text-tertiary);}
+.course-pagination > .is-active{width:28px; background:var(--text-primary);}
+.course-slide .ai-txt{text-align:center;}
+.course-slide .ai-txt .course{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  white-space:pre-line;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  font-size:clamp(16px, 4.5vw, var(--font-size-20));
+}
+.course-slide .ai-txt .tutor{justify-content:center; flex-wrap:wrap; white-space:normal;}
+.course-slide .ai-txt .tutor .when{white-space:nowrap;}
+.course-slide .course-tutor{overflow-wrap:anywhere;}
+.class-upcoming-title, .class-done-title{min-width:0; white-space:normal; word-break:keep-all; overflow-wrap:anywhere;}
+.class-upcoming-card, .class-done-card{grid-template-columns:80px minmax(0,1fr);}
+
+.live-card .s3-lrow .lesson{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  white-space:pre-line;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  font-size:clamp(16px, 4.4vw, 19px) !important;
+}
+
+/* [디자인 수정] 2026-12-02 | 기획서 12p 강의정보창 수정 */
+/* 과정명·강의정보: 짧은 과정명도 가운데 정렬 */
+.course-slide .ai-txt{align-items:center; width:100%;}
+.course-slide .ai-txt .course{text-align:center; max-width:100%;}
+/* 입장 카드: Lesson 번호와 레슨명을 두 줄로 분리하고 왼쪽 정렬 */
+.live-card .s3-lrow{flex-direction:column; align-items:flex-start; gap:4px; text-align:left;}
+.live-card .s3-lrow .lesson-meta{justify-content:flex-start;}
+.live-card .s3-lrow .lesson{text-align:left; width:100%;}
+/* 수강중 강좌 순번 : 2개 이상일 때 오른쪽 위에 현재 강좌/전체 강좌 표시 */
+.course-swiper-wrap{position:relative;}
+.course-pagination{min-height:24px; margin-bottom:4px;}
+.course-count{position:absolute; top:0; right:12px; z-index:1;}
+
+/* [디자인 수정] 2026-12-22 | 수강중 강좌 페이지 표시 : 강좌 정보 아래 도트 + 1/6 칩 (B-1), 위아래 여백 축소 */
+#scrollArea[data-list-mode="ing"]{padding-top:15px;}
+.course-swiper-wrap{position:relative; padding-top:0; margin-bottom:-8px;}
+.course-swiper-wrap .course-slide{padding-bottom:44px;}
+.course-pager{position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; align-items:center; gap:10px; pointer-events:none;}
+.course-pager .course-pagination{flex-wrap:nowrap; gap:4px; min-height:0; margin:0; padding:0;}
+.course-pager .course-pagination > span{width:6px; height:6px; border-radius:999px; background:var(--border-default);}
+.course-pager .course-pagination > .is-active{width:28px; background:var(--brand-interactive);}
+.course-pager .course-count{position:static; display:inline-flex; align-items:center; height:24px; padding:0 10px; font-size:var(--font-size-12); font-weight:var(--font-weight-bold); font-variant-numeric:tabular-nums;}
+
+
+/* 강좌 1개 : 표시를 숨기고 아래 여백만 남김 */
+.course-pager[style*="display: none"] ~ .course-swiper .course-slide{padding-bottom:8px;}
+
+/* 예습하기 : 완료 시 와옹이를 감싸는 보라색 링 제거 */
+.classroom-marker-ring{display:none;}
+
+/* 클래스룸 강좌 : 전화 칩에도 화상 칩과 같은 배경 적용 */
+.course-slide .type-chip[data-tone="neutral"]{background:var(--brand-interactive-subtle); color:var(--brand-text-link);}
+
+.classroom-popup-links:has(> [hidden]){justify-content:center;}

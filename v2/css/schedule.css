@@ -19,6 +19,9 @@
     padding:6px; display:flex; flex-direction:column; gap:2px; min-width:240px;
     opacity:0; pointer-events:none; transform:translate(-50%,-4px); transition:opacity .15s ease, transform .15s ease; z-index:5;
   }
+/* 과정 목록이 화면 아래를 넘으면 목록 안에서 스크롤한다. */
+.schedule-course-menu{box-sizing:border-box; max-height:45vh; overflow-y:auto; overscroll-behavior-y:contain;}
+.schedule-course-menu button{flex-shrink:0;}
 .schedule-course-menu.open{opacity:1; pointer-events:auto; transform:translate(-50%,0);}
 .schedule-course-menu button{text-align:left; padding:12px 12px; font-size:var(--font-size-16); font-weight:var(--font-weight-medium); color:var(--text-primary);}
 .schedule-course-menu button:active{background:var(--surface-muted);}
@@ -50,6 +53,8 @@
 .schedule-quicklinks .schedule-quicklink-item:active{opacity:.7;}
 .schedule-quicklinks .schedule-quicklink-action{flex:none; color:var(--text-secondary); font-weight:var(--font-weight-medium);}
 .schedule-quicklinks .schedule-quicklink-action svg{opacity:.7;}
+.schedule-quicklinks .schedule-quicklink-action:disabled{cursor:default; opacity:.65;}
+.schedule-routine-start-notice:not([hidden]){display:block; font-size:var(--font-size-12); font-weight:400; white-space:normal;}
 /* ---------- 년월 선택 바텀시트 : 상단 라벨을 탭하면 열리는 iOS 스타일 스크롤 휠 피커 ---------- */
 .schedule-picker-overlay{
     position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center;
@@ -316,7 +321,7 @@
 .schedule-day-group.is-today .schedule-day-head{color:var(--text-primary); font-weight:var(--font-weight-bold);}
 .schedule-day-today{color:var(--brand-on-interactive); background:linear-gradient(150deg,var(--brand-interactive),var(--brand-interactive-hover));}
 .schedule-day-group.is-today .class-card-time-val{color:var(--brand-text-link);}
-#mkConfirmDesc{white-space:pre-line; line-height:1.6;}
+#mkConfirmDesc{white-space:pre-line; word-break:keep-all; overflow-wrap:anywhere; line-height:1.6;}
 /* 월간 하단 : 유의사항 박스(전체 폭) → Class Report(오른쪽) */
 .schedule-month-foot{flex-direction:column; align-items:stretch; gap:10px;}
 .schedule-month-note{display:flex; align-items:center; gap:6px; padding:11px 12px; border-radius:8px; background:var(--surface-muted); font-size:var(--font-size-13); color:var(--text-tertiary);}
@@ -357,7 +362,7 @@
 .rt-view[hidden]{display:none !important;}
 .rt-current{display:flex; align-items:center; gap:12px; padding:16px; border-radius:8px; background:var(--brand-interactive-subtle); margin-bottom:24px;}
 .rt-current-txt{flex:1; min-width:0;}
-.rt-current-title{display:block; font-size:16px; font-weight:var(--font-weight-bold); color:var(--text-primary);}
+.rt-current-title{display:block; word-break:keep-all; overflow-wrap:anywhere; font-size:16px; font-weight:var(--font-weight-bold); color:var(--text-primary);}
 .rt-current-sub{display:block; margin-top:3px; font-size:14px; font-weight:var(--font-weight-medium); color:var(--text-secondary);}
 .rt-label{display:block; margin:0 0 10px; font-size:14px; font-weight:var(--font-weight-semibold); color:var(--text-tertiary);}
 .rt-menu{display:flex; flex-direction:column; border-radius:8px; box-shadow:inset 0 0 0 1px var(--border-default); overflow:hidden; margin-bottom:28px;}
@@ -372,6 +377,7 @@
 .rt-chev{flex:none; width:18px; height:18px; color:var(--text-tertiary);}
 .rt-history{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px;}
 .rt-history li{display:flex; gap:12px; font-size:14px; line-height:1.5; color:var(--text-secondary);}
+.rt-history li > span{min-width:0; word-break:keep-all; overflow-wrap:anywhere;}
 .rt-history time{flex:none; width:62px; font-variant-numeric:tabular-nums; color:var(--text-tertiary);}
 .rt-history b{font-weight:var(--font-weight-semibold); color:var(--text-primary);}
 .rt-history small{display:block; font-size:13px; color:var(--text-tertiary);}
@@ -381,6 +387,7 @@
 .rt-count b{color:var(--brand-text-link);}
 .rt-sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px;}
 .rt-day-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+#changeDays{grid-template-columns:repeat(5,1fr);}
 .rt-day-grid .makeup-block-btn{padding:13px 0;}
 .rt-tutor-list{display:flex; flex-direction:column; gap:10px; margin-bottom:26px;}
 .rt-tutor{display:flex; align-items:center; gap:12px; padding:14px; border-radius:8px; box-shadow:inset 0 0 0 1px var(--border-default); background:var(--surface-default);}
@@ -395,6 +402,14 @@
 .rt-pick:disabled{background:var(--surface-muted); color:var(--text-tertiary);}
 .rt-style-link{display:flex; align-items:center; gap:12px; width:100%; padding:14px 16px; margin-bottom:24px; border-radius:8px; background:var(--surface-muted); text-align:left;}
 .rt-style-link .rt-ico{width:36px; height:36px; background:var(--surface-default);}
+#changeUnavailableTutors summary{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:0 12px; border-radius:8px; background:var(--surface-muted); cursor:pointer; list-style:none;}
+#changeUnavailableTutors summary::after{content:'+' / ''; display:grid; place-items:center; width:24px; height:24px; flex:none; color:var(--brand-text-link); font-size:18px; line-height:1;}
+#changeUnavailableTutors[open] summary::after{content:'−' / '';}
+#changeUnavailableTutors summary:focus-visible{outline:2px solid var(--brand-text-link); outline-offset:2px;}
+#changeUnavailableTutors summary::-webkit-details-marker{display:none;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #changeUnavailableTutors summary{color:var(--text-secondary);}
+}
 .rt-style-row + .rt-style-row{margin-top:22px;}
 .rt-seg{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .rt-check-list{display:flex; flex-direction:column; border-radius:8px; box-shadow:inset 0 0 0 1px var(--border-default); overflow:hidden;}
@@ -422,6 +437,9 @@
 .rt-kv div{display:flex; justify-content:space-between; gap:16px; font-size:14px;}
 .modal-result .rt-kv{align-self:stretch; width:100%; box-sizing:border-box;}
 .rt-kv dt{flex:none; white-space:nowrap; color:var(--text-tertiary);}
+/* 교재 변경 결과의 교재명은 어절 단위로 최대 두 줄까지 표시한다. */
+#bookDoneDetails > div:nth-child(3) > dd{min-width:0;}
+#bookDoneDetails > div:nth-child(3) > dd > span{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; word-break:keep-all; overflow-wrap:anywhere;}
 .rt-kv dd{margin:0; font-weight:var(--font-weight-semibold); color:var(--text-primary); text-align:right;}
 .rt-tutor-pop-head{display:flex; align-items:center; gap:14px; margin-bottom:16px;}
 .rt-tutor-pop-head .rt-av{display:flex !important; width:56px; height:56px; font-size:18px;}
@@ -460,17 +478,19 @@
 /* 리스트 : 1안 알약 칩 → 레슨명 위 */
 .schedule-class-card .class-card-body{gap:6px !important;}
 /* 상태 칩 = 시간 아래 / 보강 안내 = 레슨 줄 시작에 맞춤 */
-.schedule-class-card .class-card-time{gap:6px !important; align-items:flex-start;}
+.schedule-class-card .class-card-time{gap:6px !important; align-items:flex-start; width:46px;}
 .schedule-class-card .class-card-body{gap:3px !important;}
+.schedule-class-card .class-card-unit{font-size:12px; color:var(--text-secondary); line-height:1.4;}
 .schedule-class-card .class-card-makeup-note{padding-left:62px !important; margin-top:-4px;}
 .schedule-class-card .badge{display:inline-flex !important; align-items:center; height:22px; padding:0 9px !important; border-radius:999px !important; font-size:12px !important; font-weight:700 !important; line-height:1;}
 .schedule-class-card .badge::before{display:none !important;}
+.schedule-class-card .class-card-time .badge{max-width:100%; box-sizing:border-box; height:auto; min-height:22px; padding:3px 7px !important; white-space:normal; overflow-wrap:anywhere; line-height:1.3;}
 .schedule-class-card .badge[data-status="upcoming"], .schedule-class-card .badge[data-status="makeup"]{background:var(--brand-interactive-subtle) !important; color:var(--brand-interactive) !important;}
 .schedule-class-card .badge[data-status="attended"]{background:#E6F6EE !important; color:#18864B !important;}
 .schedule-class-card .badge[data-status="postponed"], .schedule-class-card .badge[data-status="cancelled"]{background:var(--surface-muted) !important; color:var(--text-secondary) !important;}
 .schedule-class-card .badge[data-status="absent"]{background:var(--status-negative-weak) !important; color:var(--text-danger) !important;}
 .schedule-class-card .badge[data-status="skip"]{background:var(--status-warning-weak) !important; color:var(--text-warning) !important;}
-.schedule-class-card .class-card-subject{font-size:16px; font-weight:600; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; word-break:keep-all; line-height:1.35;}
+.schedule-class-card .class-card-subject{font-size:16px; font-weight:600; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; word-break:keep-all; overflow-wrap:anywhere; line-height:1.35;}
 /* 강좌 선택 드롭다운 : 화면 폭 그대로 넓게, 한 줄 표기 + 현재 강좌 체크 */
 .schedule-hero .schedule-course-menu{left:12px !important; right:12px !important; width:auto !important; min-width:0 !important; max-width:none !important; transform:translate(0,-6px) !important; padding:6px !important; border-radius:16px !important; box-shadow:0 18px 40px -16px rgba(28,26,43,.35) !important;}
 .schedule-hero .schedule-course-menu.open{transform:translate(0,0) !important;}
@@ -478,10 +498,9 @@
 .schedule-hero .schedule-course-menu button.s3-on{color:var(--brand-interactive) !important; font-weight:700 !important; background:var(--brand-interactive-subtle);}
 .schedule-hero .schedule-course-menu button.s3-on::after{content:""; flex:none; width:18px; height:18px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/contain no-repeat;}
 #scheduleArea .schedule-hero{padding-top:22px !important; padding-bottom:24px !important;}
-.s3-mnote{display:none; position:sticky; bottom:-32px; z-index:7; margin:12px -12px -32px; padding:12px 16px 14px; text-align:center; background:none; pointer-events:none;}
-/* 월간 : 하단 안내 칩이 달력 카드 끝에 걸쳐 뜨므로, 카드 아래 바닥색을 카드와 같게 — 배경이 끊겨 보이지 않게 (모바일·세로 태블릿) */
-@media (max-width:1023px){ .s3-is-month #scheduleArea{background:var(--surface-default);} .s3-is-month #scheduleArea .schedule-topbar-card{border-bottom-color:transparent !important;} }
-.s3-mnote > span{display:inline-block; max-width:100%; padding:11px 16px; border-radius:14px; background:rgba(20,20,28,.92); color:#fff; font-size:13px; font-weight:500; line-height:1.45; word-break:keep-all;}
+.s3-mnote{display:none; position:absolute; inset-inline:0; bottom:var(--s3-nav-height, 62px); z-index:7; box-sizing:border-box; padding:0 16px 0.35em; text-align:center; pointer-events:none;}
+.schedule-week-link{pointer-events:auto; padding:0; border:0; background:none; color:inherit; font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:2px; cursor:pointer;}
+.s3-mnote > span{display:inline-block; max-width:100%; padding:8px 16px; border-radius:14px; background:rgba(20,20,28,.92); color:#fff; font-size:13px; font-weight:500; line-height:1.45; word-break:keep-all;}
 /* 상단 강좌명 띠 : 주간·월간 모두 상단 고정 */
 #scheduleArea .schedule-hero{position:sticky; top:-20px; z-index:8;}
 /* '오늘' 칩은 요일 뒤 */
@@ -492,9 +511,12 @@
 .s3-mhead:first-child{height:4px; margin:0; border-top:0;}
 /* 스크롤 시 달 단위로 딱 멈춤 : 한 달이 한 화면에 들어오도록 칸 높이 축소 */
 #scMonthGrid .schedule-month-cell.today.s3-pulse .month-cell-num{animation:s3TodayPulse 1s ease .35s 2;}
-#scheduleArea.s3-snap{scroll-snap-type:y mandatory; scroll-padding-top:var(--s3-snap-top,220px);}
-.s3-mhead{scroll-snap-align:start; scroll-snap-stop:always;}
+#scheduleArea.s3-snap{scroll-snap-type:none; padding-bottom:110px;}
 .s3-month .schedule-month-cell{height:78px !important; padding:8px 0 6px !important; gap:4px !important; margin:2px !important;}
+@media (max-height:800px){
+  .s3-month .schedule-month-cell{height:64px !important; padding:6px 0 4px !important; gap:2px !important;}
+  .s3-month .schedule-month-cell .month-cell-num{width:26px; height:26px;}
+}
 .schedule-month-cell.s3-blank{visibility:hidden; pointer-events:none;}
 .schedule-month-grid{grid-template-columns:repeat(7, minmax(0,1fr)) !important;}
 .schedule-month-cell{min-width:0;}
@@ -506,4 +528,145 @@
 
 /* ---------- 애니메이션 키프레임 ---------- */
 @keyframes s3Chev{0%,100%{translate:0 0;} 35%{translate:0 3px;} 60%{translate:0 -1px;}}
-@keyframes s3TodayPulse{0%,100%{box-shadow:0 0 0 0 rgba(93,75,232,.45);}50%{box-shadow:0 0 0 8px rgba(93,75,232,0);}}
+@keyframes s3TodayPulse{0%,100%{box-shadow:0 0 0 0 rgba(61,85,224,.45);}50%{box-shadow:0 0 0 8px rgba(61,85,224,0);}}
+/* 센터별 휴일명: 주별 날짜 칸 안에서 긴 이름도 줄바꿈한다. */
+#scApiState { padding:8px 16px; font-size:13px; color:var(--text-secondary); }
+#scApiState[hidden] { display:none !important; }
+
+/* ======================================================================
+   [가로 UI · 스케줄] 태블릿 · PC 가로(1024px 이상) · Schedule_011/012_W1_FULL (기획안 14~15p)
+   마크업 : inc/schedule.html 의 .schedule-wide-*   동작 : js/schedule.js 하단
+   - 1024px 미만(모바일 · 세로 태블릿)은 기존 schedule.css 그대로. 가로 전용 요소는 기본 숨김
+   - 1024px 이상 : 스케줄 탭일 때만 화면 틀을 넓혀 왼쪽(주간 · 바로가기 · 수업 목록) / 오른쪽(월간 달력) 2단
+   - 수업 카드 · 날짜 묶음 디자인은 모바일과 동일 (배치만 변경)
+   ====================================================================== */
+
+/* ---------- 가로 전용 요소 : 기본 숨김 ---------- */
+.schedule-wide-month, .schedule-wide-count{display:none;}
+
+@media (min-width:1024px){
+  /* 화면 틀 폭(전체 폭)은 shell.css 하단의 가로 UI 공통 규칙 */
+  /* 화면 높이 꽉 채움 : 위아래 여백 · 높이 제한(920) 없이 */
+  body:has(#scheduleArea:not([hidden])){padding-block:0;}
+  /* 2026-11-05 · J 스케줄 가로 화면 구형 웹뷰 높이 대체값 */
+.stage:has(#scheduleArea:not([hidden])){height:100vh; height:100dvh; border-radius:0;}
+
+  /* 2단 배치 : 상단 과정 띠는 전체 폭, 왼쪽 열 = 주간 카드 → 바로가기 → 수업 목록, 오른쪽 열 = 월간 달력 */
+  /* 스크롤은 왼쪽 수업 목록에만 — 과정 띠 · 주간 카드 · 월간 달력은 고정 */
+  #scheduleArea:not([hidden]){display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); column-gap:20px; row-gap:0; padding:0 24px 20px; overflow:hidden; scroll-snap-type:none;}
+  #scheduleArea > *{grid-column:1; min-width:0;}
+  #scheduleArea > .schedule-topbar-card{grid-row:2;}
+  #scheduleArea > .schedule-agenda-section{grid-row:3;}
+  #scheduleArea > .month-cell-tooltip{position:fixed;}
+
+  /* 과정 띠 : 얇게, 가운데 정렬, 스크롤 고정 해제 */
+  #scheduleArea .schedule-hero{grid-column:1 / -1; position:relative; top:auto; margin:0 -24px 20px; padding:16px 24px 18px !important;}
+
+  /* 주간 카드 : 내용은 모바일과 같음(년월 · TODAY · 날짜 줄 양옆 화살표), 흰 카드(라운드 12)로만 감쌈. 주간/월간 버튼은 숨김 */
+  #scheduleArea .schedule-hero + .schedule-topbar-card{margin:0;}
+  #scheduleArea .schedule-topbar-card{margin:0; padding:0 !important; gap:0; background:none; border:0 !important;}
+  #scheduleArea .schedule-week-topbar{position:static; margin:0; padding:18px 18px 12px; background:var(--surface-default); border-radius:12px 12px 0 0;}
+  #scheduleArea .s3-strip-row{padding:0 8px 18px; background:var(--surface-default); border-radius:0 0 12px 12px;}
+  #scheduleArea .schedule-view-toggle,
+  #scheduleArea .schedule-month-calendar{display:none !important;}
+
+  /* 바로가기 : 주간 카드 아래 두 칸 */
+  #scQuicklinks.s3-ql{flex-direction:row; gap:10px; margin:14px 0 0 !important;}
+  #scQuicklinks.s3-ql .schedule-quicklink-item{flex:1; min-height:40px; background:var(--surface-default) !important; font-size:var(--font-size-13) !important;}
+
+  /* 수업 목록 : 날짜 묶음 오른쪽 끝에 "총 N회 수업" */
+  #scheduleArea .schedule-agenda-section{min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-top:14px; padding:8px 2px 4px; scrollbar-width:thin;}
+  #scheduleArea .schedule-agenda-list{gap:20px;}
+  .schedule-wide-count{display:block; margin-left:auto; order:3; font-size:var(--font-size-12); font-weight:var(--font-weight-semibold); color:var(--brand-text-link);}
+
+  /* ---------- 오른쪽 : 월간 달력 ---------- */
+  .schedule-wide-month{display:flex; flex-direction:column; grid-column:2 !important; grid-row:2 / 4; align-self:stretch; min-height:0; overflow:hidden;
+    padding:18px 18px 16px; border-radius:12px; background:var(--surface-default);}
+  .schedule-wide-month-head{display:flex; align-items:center; gap:8px; padding-bottom:14px;}
+  .schedule-wide-month-head .schedule-step-nav{margin-left:auto; gap:6px;}
+  .schedule-wide-month-head .schedule-step{box-shadow:inset 0 0 0 1px var(--border-default);}
+  .schedule-wide-month .schedule-today-btn{display:inline-flex;}
+  .schedule-wide-month .schedule-month-weekday-row{display:grid; grid-template-columns:repeat(7,1fr); padding:0 0 8px; border-bottom:1px solid var(--border-subtle);
+    font-size:var(--font-size-12); font-weight:var(--font-weight-semibold); text-align:center; color:var(--text-tertiary);}
+  .schedule-wide-month .schedule-month-weekday-row span.sun{color:var(--text-danger);}
+  /* 제목과 요일은 유지하고 날짜 그리드만 스크롤한다. */
+  .schedule-wide-month-grid{flex:1; min-height:0; position:relative; overflow-y:auto; overscroll-behavior-y:contain; overflow-anchor:none; touch-action:pan-y pinch-zoom;}
+  .schedule-wide-month-page{min-height:100%; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); grid-auto-rows:minmax(56px,auto); box-shadow:inset 0 1px var(--surface-muted);}
+
+  /* 날짜 칸 : 숫자 · 공휴일 이름 · 수업 칩(여러 개면 세로로) */
+  .schedule-wide-month .schedule-month-cell{height:auto; min-height:0; overflow:hidden; margin:0; padding:6px 1px 4px; gap:3px; border-radius:0; background:none !important;}
+  .schedule-wide-month .schedule-month-cell.is-blank{visibility:hidden;}
+  .schedule-wide-month .schedule-month-cell .month-cell-num{width:26px; height:26px; font-size:var(--font-size-14); border-radius:50%;}
+  .schedule-wide-month .schedule-month-cell.sun:not(.today) .month-cell-num{color:var(--text-danger);}
+  .schedule-wide-month .schedule-month-cell.selected:not(.today) .month-cell-num{background:none; box-shadow:inset 0 0 0 1.5px var(--brand-interactive); color:var(--brand-text-link);}
+  .schedule-wide-month .schedule-month-cell .month-cell-holiday-name{font-size:10px;}
+  .schedule-wide-month .schedule-month-cell:hover .month-cell-num{background:var(--surface-muted);}
+  .schedule-wide-month .schedule-month-cell.today:hover .month-cell-num{background:var(--brand-interactive);}
+  .schedule-wide-chips{display:flex; flex-direction:column; align-items:center; gap:3px; margin-top:2px; width:100%;}
+  .schedule-wide-chips .month-cell-chip{max-width:100%; padding:2px 3px; border-radius:4px; font-size:10px; font-weight:var(--font-weight-semibold); font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+  /* 상태 색 : 범례와 같은 4색 (+ 결석 · 취소) */
+  .schedule-wide-month .status-attended{--sw-bg:#E6F6EE; --sw-fg:#18864B;}
+  .schedule-wide-month .status-skip, .schedule-wide-month .status-postponed{--sw-bg:var(--status-warning-weak); --sw-fg:var(--text-warning);}
+  .schedule-wide-month .status-makeup{--sw-bg:var(--brand-interactive-subtle); --sw-fg:var(--brand-text-link);}
+  .schedule-wide-month .status-upcoming{--sw-bg:var(--status-info-weak); --sw-fg:var(--text-info);}
+  .schedule-wide-month .status-absent{--sw-bg:var(--status-negative-weak); --sw-fg:var(--text-danger);}
+  .schedule-wide-month .status-cancelled{--sw-bg:var(--surface-muted); --sw-fg:var(--text-tertiary);}
+  .schedule-wide-chips .month-cell-chip{background:var(--sw-bg); color:var(--sw-fg);}
+
+  /* 하단 : 범례 · 기준시간 */
+  .schedule-wide-month-foot{display:flex; align-items:center; gap:12px; padding:14px 2px 0;}
+  .schedule-wide-legend{display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; padding:0; list-style:none; font-size:var(--font-size-12); font-weight:var(--font-weight-medium); color:var(--text-secondary);}
+  .schedule-wide-legend li{display:flex; align-items:center; gap:5px;}
+  .schedule-wide-legend li::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--sw-fg);}
+  .schedule-wide-tz{margin-left:auto; font-size:var(--font-size-12); color:var(--text-tertiary); white-space:nowrap;}
+}
+
+/* 높이가 낮은 가로 화면(800px 이하) : 위쪽 여백 · 달력 칸을 줄여 한 화면에 들어오게 */
+@media (min-width:1024px) and (max-height:800px){
+  #scheduleArea .schedule-hero{margin-bottom:14px; padding:10px 24px 12px !important;}
+  #scheduleArea .schedule-week-topbar{padding:14px 18px 8px;}
+  #scheduleArea .s3-strip-row{padding-bottom:12px;}
+  #scQuicklinks.s3-ql{margin-top:10px !important;}
+  #scQuicklinks.s3-ql .schedule-quicklink-item{min-height:36px;}
+  .schedule-wide-month{padding:14px 16px 12px;}
+  .schedule-wide-month-head{padding-bottom:8px;}
+  .schedule-wide-month .schedule-month-weekday-row{padding-bottom:4px;}
+  .schedule-wide-month .schedule-month-cell{padding:3px 1px 2px; gap:1px;}
+  .schedule-wide-month .schedule-month-cell .month-cell-num{width:22px; height:22px; font-size:var(--font-size-13);}
+  .schedule-wide-month .schedule-month-cell .month-cell-holiday-name{display:none;}
+  .schedule-wide-chips{gap:2px; margin-top:0;}
+  .schedule-wide-chips .month-cell-chip{padding:1px 3px; line-height:1.3;}
+  .schedule-wide-month-foot{padding:8px 2px 0;}
+}
+
+/* 2026-11-05 · H 월간 하단 안내 칩 배경 */
+@media(max-width:1023px){.s3-is-month #scheduleArea{background:var(--surface-default);}.s3-is-month #scheduleArea .schedule-topbar-card{border-bottom-color:transparent !important;}}
+
+/* [개발 수정] 장창일 | 2026-11-10: 스케줄 강의명과 선택 목록의 긴 제목 줄바꿈. */
+.schedule-course-select .schedule-course-name{min-width:0; white-space:normal; overflow:visible; text-overflow:clip; word-break:keep-all; overflow-wrap:anywhere;}
+.schedule-hero .schedule-course-menu button{white-space:normal; overflow:visible; word-break:keep-all; overflow-wrap:anywhere;}
+
+/* [개발 수정] 장창일 | 2026-11-10: 월간 휴일명을 날짜 칸 안에서 최대 두 줄로 표시.
+   2026-11-11: 휴일 칸의 height:94px 강제 지정 제거. 기존 날짜 칸 높이와 주 간격은 유지. */
+.month-cell-holiday-name{width:100%;min-width:0;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.4em;flex-shrink:0;}
+
+/* [디자인 수정] 2026-12-02 | 스케줄 상단: 월 이동(>) 아이콘이 주간/월간 토글에 가려지는 문제
+   좁은 화면에서는 간격을 줄이고, 그래도 부족하면(큰글씨 등) 토글이 다음 줄로 내려간다. */
+.schedule-week-topbar{flex-wrap:wrap; row-gap:8px;}
+.schedule-week-label-group{flex:1 1 auto;}
+.schedule-view-toggle{margin-left:auto;}
+@media (max-width:389px){
+  .schedule-week-label-group{gap:0;}
+  .schedule-today-btn{padding-inline:8px; margin-left:2px;}
+  .schedule-step-nav{gap:0;}
+  .schedule-week-topbar{gap:6px;}
+}
+
+/* [디자인 수정] 2026-12-22 | 스케줄 상단 : 강좌 정보 아래 짧은 바 + 1/6 칩 (드롭다운 버튼·동작은 그대로) */
+.schedule-course-pager{display:flex; justify-content:center; align-items:center; gap:10px; width:100%; margin-top:12px;}
+.schedule-course-pager[hidden]{display:none;}
+.schedule-course-pager .seg{display:flex; gap:4px;}
+.schedule-course-pager .seg i{width:6px; height:6px; border-radius:999px; background:rgba(255,255,255,.3);}
+.schedule-course-pager .seg i.on{width:28px; background:#fff;}
+.schedule-course-pager .pg-chip{display:inline-flex; align-items:center; height:24px; padding:0 10px; border-radius:999px; background:rgba(255,255,255,.2); color:#fff; font-size:var(--font-size-12); font-weight:var(--font-weight-bold); font-variant-numeric:tabular-nums;}

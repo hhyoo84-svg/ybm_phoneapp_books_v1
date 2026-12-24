@@ -40,10 +40,7 @@
 
 /* ---------- (from v1 common.css) ---------- */
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --surface-default:var(--color-gray-950); --surface-subtle:var(--color-gray-900); --surface-muted:var(--color-gray-800); --surface-scrim:rgba(0,0,0,.6); --text-primary:var(--color-gray-50); --text-secondary:var(--color-gray-400); --text-tertiary:var(--color-gray-500); --text-warning:var(--color-orange-400); --text-danger:var(--color-red-400); --text-info:var(--color-blue-400); --border-default:var(--color-gray-700); --border-subtle:var(--color-gray-800); --border-error:var(--color-red-400); --neutral-bg:var(--color-gray-800); --status-warning-weak:var(--color-orange-950); --status-negative-weak:var(--color-red-950); --status-info-weak:var(--color-blue-950); --accent-green-weak:var(--color-green-950); --accent-blue-weak:var(--color-blue-950); --accent-red-weak:var(--color-red-950); --brand-interactive-subtle:var(--brand-950);
-    /* 앱 화면용 토큰(시안3) 다크 값 — 본문 배경 · 구분선 · 글자 · 말풍선/선택 배경 */
-    --s3-bg:var(--color-gray-900); --s3-line:var(--color-gray-800); --s3-ink:var(--color-gray-50); --brand-selection-bg:var(--brand-950); --brand-text-link:var(--brand-300);
-    color-scheme:dark; }
+  :root:not([data-theme="light"]){ --surface-default:var(--color-gray-950); --surface-subtle:var(--color-gray-900); --surface-muted:var(--color-gray-800); --surface-scrim:rgba(0,0,0,.6); --text-primary:var(--color-gray-50); --text-secondary:var(--color-gray-400); --text-tertiary:var(--color-gray-500); --text-warning:var(--color-orange-400); --text-danger:var(--color-red-400); --text-info:var(--color-blue-400); --border-default:var(--color-gray-700); --border-subtle:var(--color-gray-800); --border-error:var(--color-red-400); --neutral-bg:var(--color-gray-800); --status-warning-weak:var(--color-orange-950); --status-negative-weak:var(--color-red-950); --status-info-weak:var(--color-blue-950); --accent-green-weak:var(--color-green-950); --accent-blue-weak:var(--color-blue-950); --accent-red-weak:var(--color-red-950); --brand-interactive-subtle:var(--brand-950); color-scheme:dark; }
 }
 /* 예습 진도 칩 : 원형 진행 그래프(파이)가 진도에 따라 차오름 */
 @property --p{syntax:'<number>'; inherits:true; initial-value:0;}
@@ -51,8 +48,19 @@
 /* ---------- (from v1 sian4.css) ---------- */
 /* ===================== 시안3 (add_s3) ===================== */
 :root, :root[data-theme]{
-    --brand-interactive:#5D4BE2; --brand-interactive-hover:#4F46E5; --brand-interactive-active:#4338CA;
-    --brand-interactive-subtle:#EEEBFD; --brand-text-link:#5D4BE2; --brand-text-link-hover:#4338CA; --brand-on-interactive:#fff;
-    --brand-selection-bg:#EEEBFD; --brand-300:#8B7BF5;
-    --s3-bg:#F6F5FA; --s3-line:#ECEAF3; --s3-ink:#1C1A2B; --s3-grad:linear-gradient(135deg,#7B6BF0 0%,#5D4BE2 55%,#4F46E5 100%);
+    --brand-interactive:#3D55E0; --brand-interactive-hover:#3346C4; --brand-interactive-active:#2C3DB0;
+    --brand-interactive-subtle:#EBEEFD; --brand-text-link:#3D55E0; --brand-text-link-hover:#2C3DB0; --brand-on-interactive:#fff;
+    --brand-selection-bg:#EBEEFD; --brand-300:#6F86F0;
+    --s3-bg:#F6F5FA; --s3-line:#ECEAF3; --s3-ink:#1C1A2B; --s3-grad:linear-gradient(135deg,#7B6BF0 0%,#5D4BE2 55%,#3D55E0 100%);
   }
+
+/* 2026-11-05 전달 디자인의 다크모드 색상 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --s3-bg: var(--color-gray-900);
+    --s3-line: var(--color-gray-800);
+    --s3-ink: var(--color-gray-50);
+    --brand-selection-bg: var(--brand-950);
+    --brand-text-link: var(--brand-300);
+  }
+}
