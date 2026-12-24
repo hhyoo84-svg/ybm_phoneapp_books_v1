@@ -444,6 +444,11 @@
       display: none;
     }
   }
+  /* 우측 설명 패널 닫기 */
+  .info{display:none !important;}
+  .app{grid-template-columns:300px minmax(0,1fr) !important;}
+  @media (max-width:1100px){.app{grid-template-columns:260px minmax(0,1fr) !important;}}
+  @media (max-width:720px){.app{grid-template-columns:minmax(0,1fr) !important;}}
 </style>
 
 <style>
